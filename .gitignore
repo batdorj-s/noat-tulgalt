@@ -1,0 +1,28 @@
+# --- Environment / secrets ---
+.env
+.env.local
+.env.*.local
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# --- Node / frontend ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+*.log
+
+# --- Бодит мэдээлэл (репо-д БҮҮ оруулахгүй) ---
+# Жинхэнэ НӨАТ/И-баримтын өгөгдөлтэй файлууд — нууцлал
+/NUAT.xlsx
+/EBARIMT*.xlsx
+# (Test fixtures нь backend/tests/fixtures/ доор commit болно)
+
+# --- OS ---
+.DS_Store
