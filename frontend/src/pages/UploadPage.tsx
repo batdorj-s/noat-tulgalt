@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Eye, FileWarning, Play, Settings2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Eye, FileWarning, Play } from 'lucide-react'
 import { Alert } from '../components/ui/Alert'
+import { AlgorithmNotice } from '../components/ui/AlgorithmNotice'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { ProgressBar } from '../components/ui/ProgressBar'
@@ -200,9 +201,8 @@ export function UploadPage() {
         </div>
       )}
 
-      <footer className="mt-10 flex items-center justify-center gap-2 text-xs text-text-muted">
-        <Settings2 className="size-3.5" aria-hidden="true" />
-        Тулгалтын алгоритм: ДДТД → Яг таарал → Хүлцэлтэй → Нийгтлэн → AI
+      <footer className="mt-10">
+        <AlgorithmNotice variant="compact" />
       </footer>
     </div>
   )

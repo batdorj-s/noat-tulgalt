@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, FileSpreadsheet, RefreshCw } from 'lucide-react'
 import { Alert } from '../components/ui/Alert'
+import { AlgorithmNotice } from '../components/ui/AlgorithmNotice'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Spinner } from '../components/ui/Spinner'
@@ -162,6 +163,10 @@ export function ResultsPage() {
         <span className="flex items-center gap-2 text-text-secondary">
           И-баримт нийт: <span className="tnum font-semibold">{formatMnt(aggregateTotals?.ebarimt ?? 0)}₮</span>
         </span>
+      </div>
+
+      <div className="mb-5">
+        <AlgorithmNotice variant="compact" />
       </div>
 
       <SummarySection summary={result.summary} onSelectCategory={setCategory} />
