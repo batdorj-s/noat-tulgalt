@@ -45,7 +45,7 @@ export function FileDropzone({ label, hint, file, onFile }: FileDropzoneProps) {
         className={`flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
           dragging
             ? 'border-primary bg-primary-soft'
-            : 'border-border-strong bg-surface-inset hover:border-primary/60 hover:bg-surface'
+            : 'border-border bg-surface-inset hover:border-primary/50 hover:bg-surface'
         }`}
       >
         <input

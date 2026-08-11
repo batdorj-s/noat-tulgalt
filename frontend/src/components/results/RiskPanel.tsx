@@ -50,7 +50,7 @@ export function RiskPanel({ items }: RiskPanelProps) {
 
   if (attention.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+      <div className="rounded-xl bg-surface p-4 shadow-card">
         <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
           <ShieldAlert className="size-4 text-success" aria-hidden="true" />
           Дутуу гүйлгээний эрсдэл
@@ -61,7 +61,7 @@ export function RiskPanel({ items }: RiskPanelProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+    <div className="rounded-xl bg-surface p-4 shadow-card">
       <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
         <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
         Дутуу гүйлгээний эрсдэл
@@ -93,7 +93,7 @@ export function RiskPanel({ items }: RiskPanelProps) {
         })}
       </div>
       {maxRisk && (
-        <p className="mt-3 border-t border-border/60 pt-2.5 text-xs text-text-muted">
+        <p className="mt-4 text-xs text-text-muted">
           Хамгийн их эрсдэл:{' '}
           <span className="tnum font-semibold text-text-primary">
             {Number(maxRisk.risk_score) || 0}/100

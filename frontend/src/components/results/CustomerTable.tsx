@@ -53,7 +53,7 @@ export function CustomerTable({ rows }: CustomerTableProps) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-muted">
+            <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-text-muted">
               <th className="py-2 pr-3 font-medium">Харилцагч</th>
               <th className="py-2 pr-3 font-medium">
                 <button type="button" onClick={() => toggleSort('internal_total')} className="flex cursor-pointer items-center gap-1 hover:text-text-primary">
@@ -77,7 +77,7 @@ export function CustomerTable({ rows }: CustomerTableProps) {
               const absDiff = Math.abs(r.diff)
               const significant = absDiff >= 1
               return (
-                <tr key={r.company_name} className="border-b border-border/60 last:border-0 hover:bg-surface-alt/60">
+                <tr key={r.company_name} className="border-b border-border/40 last:border-0 hover:bg-surface-alt/60">
                   <td className="max-w-56 truncate py-2.5 pr-3 font-medium text-text-primary" title={r.company_name}>
                     {r.company_name}
                   </td>
@@ -109,7 +109,7 @@ export function CustomerTable({ rows }: CustomerTableProps) {
               type="button"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="cursor-pointer rounded-md border border-border px-3 py-1.5 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer rounded-md bg-surface-alt px-3 py-1.5 text-text-secondary hover:bg-surface-alt/70 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Өмнөх
             </button>
@@ -117,7 +117,7 @@ export function CustomerTable({ rows }: CustomerTableProps) {
               type="button"
               disabled={page >= totalPages - 1}
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              className="cursor-pointer rounded-md border border-border px-3 py-1.5 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer rounded-md bg-surface-alt px-3 py-1.5 text-text-secondary hover:bg-surface-alt/70 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Дараах
             </button>

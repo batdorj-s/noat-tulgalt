@@ -15,7 +15,7 @@ const variantClasses: Record<Variant, string> = {
   primary:
     'bg-primary text-on-primary hover:bg-primary-hover shadow-card disabled:hover:bg-primary',
   secondary:
-    'bg-surface border border-border-strong text-text-primary hover:bg-surface-alt shadow-card',
+    'bg-surface-alt text-text-primary hover:bg-surface-alt/70 shadow-card',
   ghost: 'bg-transparent text-text-secondary hover:bg-surface-alt hover:text-text-primary',
   danger: 'bg-danger text-white hover:opacity-90 shadow-card',
   success: 'bg-success text-white hover:opacity-90 shadow-card',

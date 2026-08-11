@@ -19,7 +19,7 @@ const toneMap: Record<NonNullable<StatCardProps['tone']>, string> = {
 
 export function StatCard({ label, value, sub, icon, tone = 'default' }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-card-lg">
+    <div className="rounded-xl bg-surface p-4 shadow-card transition-shadow hover:shadow-card-lg">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>

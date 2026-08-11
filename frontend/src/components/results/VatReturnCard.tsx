@@ -14,7 +14,7 @@ export function VatReturnCard({ vatReturn }: VatReturnCardProps) {
   ].filter((d) => d.value > 0)
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+    <div className="rounded-xl bg-surface p-4 shadow-card">
       <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
         <FileCheck2 className="size-4 text-text-muted" aria-hidden="true" />
         НӨАТ-ын тайлангийн бэлэн байдал

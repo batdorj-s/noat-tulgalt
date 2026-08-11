@@ -75,7 +75,7 @@ export function SummarySection({ summary, onSelectCategory }: SummarySectionProp
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-border bg-surface p-4 shadow-card lg:col-span-1">
+        <div className="rounded-xl bg-surface p-4 shadow-card lg:col-span-1">
           <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary">
             <BarChart3 className="size-4 text-text-muted" aria-hidden="true" />
             Ангилалын хуваарилалт
@@ -126,7 +126,7 @@ export function SummarySection({ summary, onSelectCategory }: SummarySectionProp
           </ul>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-4 shadow-card lg:col-span-2">
+        <div className="rounded-xl bg-surface p-4 shadow-card lg:col-span-2">
           <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-primary">
             <ListChecks className="size-4 text-text-muted" aria-hidden="true" />
             Юу хийх вэ?

@@ -8,7 +8,7 @@ interface TabsProps<T extends string> {
 
 export function Tabs<T extends string>({ tabs, active, onChange }: TabsProps<T>) {
   return (
-    <div role="tablist" aria-label="Ангилал" className="flex flex-wrap gap-1 border-b border-border">
+    <div role="tablist" aria-label="Ангилал" className="flex flex-wrap gap-1">
       {tabs.map((tab) => {
         const isActive = tab.key === active
         return (
@@ -17,10 +17,10 @@ export function Tabs<T extends string>({ tabs, active, onChange }: TabsProps<T>)
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.key)}
-            className={`-mb-px cursor-pointer rounded-t-lg border-b-2 px-3.5 py-2 text-sm font-medium transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
               isActive
-                ? 'border-primary text-primary'
-                : 'border-transparent text-text-muted hover:text-text-primary'
+                ? 'bg-surface-alt text-text-primary shadow-card'
+                : 'text-text-muted hover:text-text-primary'
             }`}
           >
             {tab.label}

@@ -28,9 +28,9 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
         aria-hidden="true"
       />
       <div
-        className={`relative w-full ${sizeMap[size]} max-h-[85vh] overflow-y-auto rounded-xl border border-border bg-surface shadow-card-lg`}
+        className={`relative w-full ${sizeMap[size]} max-h-[85vh] overflow-y-auto rounded-xl bg-surface shadow-card-lg`}
       >
-        <header className="sticky top-0 flex items-center justify-between gap-3 border-b border-border bg-surface px-5 py-3.5">
+        <header className="sticky top-0 flex items-center justify-between gap-3 bg-surface px-5 py-3.5">
           <h3 className="text-base font-semibold text-text-primary">{title}</h3>
           <button
             type="button"

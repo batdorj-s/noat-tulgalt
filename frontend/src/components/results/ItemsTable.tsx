@@ -124,7 +124,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
             onChange={(e) => { setSearch(e.target.value); setPage(0) }}
             placeholder="Харилцагч, ДДТД, регистрээр хайх…"
             aria-label="Мөр хайх"
-            className="w-full rounded-lg border border-border-strong bg-surface py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-2 focus:outline-primary"
+            className="w-full rounded-lg bg-surface-inset py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface focus:outline-2 focus:outline-primary"
           />
         </div>
       </div>
@@ -137,10 +137,10 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-card">
+          <div className="overflow-x-auto rounded-xl bg-surface shadow-card">
             <table className="w-full min-w-[900px] text-sm">
               <thead>
-                <tr className="border-b border-border bg-surface-alt/70 text-left text-xs uppercase tracking-wide text-text-muted">
+                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-text-muted">
                   <th className="px-4 py-2.5 font-medium">Ангилал</th>
                   <th className="px-3 py-2.5 font-medium">Огноо</th>
                   <th className="px-3 py-2.5 font-medium">Харилцагч</th>
@@ -158,7 +158,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
                   return (
                     <tr
                       key={`${it.source}-${it.row_id}`}
-                      className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-surface-alt/60"
+                      className="cursor-pointer border-b border-border/40 last:border-0 hover:bg-surface-alt/60"
                       onClick={() => void openExplain(it)}
                     >
                       <td className="px-4 py-2.5">
@@ -208,7 +208,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="cursor-pointer rounded-md border border-border px-3 py-1.5 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+                className="cursor-pointer rounded-md bg-surface-alt px-3 py-1.5 text-text-secondary hover:bg-surface-alt/70 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Өмнөх
               </button>
@@ -216,7 +216,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
                 type="button"
                 disabled={page >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="cursor-pointer rounded-md border border-border px-3 py-1.5 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+                className="cursor-pointer rounded-md bg-surface-alt px-3 py-1.5 text-text-secondary hover:bg-surface-alt/70 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Дараах
               </button>

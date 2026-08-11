@@ -55,7 +55,7 @@ function SideTable({
 export function BalancePanel({ balance }: BalancePanelProps) {
   const diff = balance.ebarimt_total - balance.internal_total
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+    <div className="rounded-xl bg-surface p-4 shadow-card">
       <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-text-primary">
         <Scale className="size-4 text-text-muted" aria-hidden="true" />
         Тэнцвэр
@@ -76,7 +76,7 @@ export function BalancePanel({ balance }: BalancePanelProps) {
           tone="warning"
         />
       </div>
-      <p className="mt-3 border-t border-border pt-2.5 text-xs text-text-muted">
+      <p className="mt-4 text-xs text-text-muted">
         Файлуудын нийт дүнгийн зөрүү:{' '}
         <span className={`tnum font-semibold ${Math.abs(diff) < 1 ? 'text-success' : 'text-warning'}`}>
           {diff >= 0 ? '+' : '−'}

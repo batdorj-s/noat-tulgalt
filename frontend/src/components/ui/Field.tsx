@@ -1,7 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 
 const baseField =
-  'w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:border-primary focus:outline-2 focus:outline-primary'
+  'w-full rounded-lg bg-surface-inset px-3 py-2 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface focus:outline-2 focus:outline-primary'
 
 interface FieldWrapperProps {
   label: string
