@@ -53,6 +53,7 @@ class RowResult:
     delta_days: int = 0
     note: str = ""
     tags: List[str] = field(default_factory=list)
+    risk_score: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -65,6 +66,7 @@ class RowResult:
             "delta_days": self.delta_days,
             "note": self.note,
             "tags": self.tags,
+            "risk_score": round(self.risk_score, 2),
         }
 
 
@@ -218,11 +220,21 @@ class Matcher:
             vat_diff = self._vat_difference(ir, er)
 
             if da == 0 and dd == 0:
-                self._mark_match(ir, er, MATCHED, STAGE_DDTD)
+                if vat_diff:
+                    self._mark_match(ir, er, NEEDS_REVIEW, STAGE_DDTD, 0, 0,
+                                     note=f"ДДТД таарсан, НӨАТ {vat_diff:,.2f}₮ зөрүүтэй",
+                                     tags=["НӨАТ зөрүү"], vat_diff=vat_diff)
+                else:
+                    self._mark_match(ir, er, MATCHED, STAGE_DDTD)
             elif da <= self.params.tolerance_amount and dd <= self.params.tolerance_days:
                 # ДДТД таарсан, бага зөрүүтэй → tolerance
-                self._mark_match(ir, er, MATCHED, STAGE_TOLERANCE, da, dd,
-                                 note=f"ДДТД таарсан, зөрүү {da}₮ / {dd} өдөр (хүлцэлд багтна)")
+                if vat_diff:
+                    self._mark_match(ir, er, NEEDS_REVIEW, STAGE_DDTD, da, dd,
+                                     note=f"ДДТД таарсан, НӨАТ {vat_diff:,.2f}₮ зөрүүтэй (хүлцэлд багтна)",
+                                     tags=["НӨАТ зөрүү"], vat_diff=vat_diff)
+                else:
+                    self._mark_match(ir, er, MATCHED, STAGE_TOLERANCE, da, dd,
+                                     note=f"ДДТД таарсан, зөрүү {da}₮ / {dd} өдөр (хүлцэлд багтна)")
             else:
                 # ДДТД таарсан ч дүн/огноо зөрүүтэй → ХЯНАХ (Уранган палас төрөл)
                 reason = []
@@ -264,14 +276,10 @@ class Matcher:
     # ---------------- Шат 3: tolerance ----------------
     def _stage_tolerance(self):
         # Нэг регистрийн дотоод ба EB мөрүүд
-        int_by_reg: Dict[str, List[int]] = {}
-        for r in self.int_rows:
-            if r["row_id"] in self.used_internal and False:
-                pass
         pending_int = [r for r in self.int_rows if r["row_id"] not in self.used_internal]
         pending_eb = [r for r in self.eb_rows if r["row_id"] not in self.used_ebarimt]
 
-        # composite score = |Δamount|/tol + |Δdate|/tol_days ≤ 1.0
+        # Per-dimension: үзүүлэлт бүрийг хүлцэлд тусад нь шалгана (ДДТД шаттай нийцүүлэн)
         candidates: List[Tuple[float, int, int]] = []  # (score, int_id, eb_id)
         eb_by_reg: Dict[str, List[int]] = {}
         for er in pending_eb:
@@ -287,10 +295,10 @@ class Matcher:
                     continue
                 da = abs(_amount(ir["amount"]) - _amount(er["amount"]))
                 dd = _date_distance(ir["date"], er["date"])
-                score = da / self.params.tolerance_amount + dd / max(self.params.tolerance_days, 1)
-                if da > self.params.tolerance_amount and dd > self.params.tolerance_days:
-                    continue  # хоёулаа хүлцлээс хэтэрсэн — тохирохгүй
-                if score <= 1.0 and da >= 0 and (da > 0 or dd > 0):
+                if da > self.params.tolerance_amount or dd > max(self.params.tolerance_days, 1):
+                    continue  # аль нэг үзүүлэлт хүлцлээс хэтэрсэн — тохирохгүй
+                if da > 0 or dd > 0:
+                    score = da / self.params.tolerance_amount + dd / max(self.params.tolerance_days, 1)
                     candidates.append((score, ir["row_id"], eb_id))
 
         # 1:1 — score-ээр эрэмбэлж сонгох
@@ -331,8 +339,15 @@ class Matcher:
                 small_by_reg.setdefault(str(s["registry"]), []).append(s)
 
         for b in big_side:
-            if b["row_id"] in self.used_internal or b["row_id"] in self.used_ebarimt:
-                continue
+            # big side-ийн мөр зөвхөн өөрийн талын used-д шалгагдана:
+            # row_id нь internal/ebarimt хоёрт 0-ээс эхэлдэг тул
+            # харилцан used_* гэж хольж шалгавал буруу блок болно
+            if source == "internal":
+                if b["row_id"] in self.used_internal:
+                    continue
+            else:
+                if b["row_id"] in self.used_ebarimt:
+                    continue
             if b["amount"] is None or b["registry"] is None:
                 continue
             smalls = small_by_reg.get(str(b["registry"]), [])

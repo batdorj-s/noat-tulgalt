@@ -293,6 +293,33 @@ def clean_file(
     return CleanedData(df=std_df, issues=issues, warnings=warnings, column_map=column_map)
 
 
+def filter_by_date_range(
+    cleaned: CleanedData,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+) -> CleanedData:
+    """Огнооны хүрээгээр шүүсэн шинэ CleanedData буцаана (анхны объект өөрчлөгдөхгүй).
+
+    Matcher-ийн _filter_by_date-тэй ижил семантик: огноогүй мөр хадгалагдана.
+    """
+    if not date_from and not date_to:
+        return cleaned
+    import pandas as pd
+
+    in_range = pd.Series(True, index=cleaned.df.index)
+    if date_from:
+        in_range &= cleaned.df["date"] >= date_from
+    if date_to:
+        in_range &= cleaned.df["date"] <= date_to
+    keep = cleaned.df["date"].isna() | in_range
+    return CleanedData(
+        df=cleaned.df.loc[keep].reset_index(drop=True),
+        issues=list(cleaned.issues),
+        warnings=list(cleaned.warnings),
+        column_map=dict(cleaned.column_map),
+    )
+
+
 def preview_summary(cleaned: CleanedData) -> Dict[str, Any]:
     """Preview-д зориулсан дүгнэлт (validation дататай хамт)."""
     df = cleaned.df

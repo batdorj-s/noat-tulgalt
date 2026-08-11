@@ -25,9 +25,9 @@ CATEGORY_FILL = {
 }
 
 
-def _style_header(ws, ncols: int):
+def _style_header(ws, ncols: int, row: int = 1):
     for c in range(1, ncols + 1):
-        cell = ws.cell(row=1, column=c)
+        cell = ws.cell(row=row, column=c)
         cell.fill = HEADER_FILL
         cell.font = HEADER_FONT
         ws.column_dimensions[get_column_letter(c)].width = 24
@@ -91,7 +91,8 @@ def build_report_xlsx(
         ("internal_matched", "Таарсан"),
         ("internal_remaining", "Үлдсэн зөрүү"),
     ):
-        ws2.append([label, balance.get(key, 0), ""])
+        eb_key = "ebarimt" + key[len("internal"):]
+        ws2.append([label, balance.get(key, 0), balance.get(eb_key, 0)])
     ws2.append([])
     ws2.append(
         [
@@ -99,7 +100,8 @@ def build_report_xlsx(
             "И-баримт мөр", "И-баримт дүн", "Зөрүү",
         ]
     )
-    _style_header(ws2, 6)
+    _style_header(ws2, 3)
+    _style_header(ws2, 6, row=6)
     for c in customer_compare:
         ws2.append(
             [

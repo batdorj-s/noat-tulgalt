@@ -26,7 +26,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from engine.cleaner import CleanedData, clean_file, preview_summary, read_file
+from engine.cleaner import CleanedData, clean_file, filter_by_date_range, preview_summary, read_file
 from engine.aggregator import customer_comparison, monthly_summary, vat_return_summary
 from engine.exporter import build_report_xlsx
 from engine.matcher import (
@@ -190,6 +190,10 @@ def api_reconcile(
             job.progress = 10
             internal = _clean_from_bytes(internal_content, internal_name, "Дотоод бүртгэл")
             ebarimt = _clean_from_bytes(ebarimt_content, ebarimt_name, "И-баримт")
+            # Огнооны шүүлтийг нэг газар хэрэглэвэл balance, aggregate,
+            # vat_return, customer_comparison, export бүгд ижил өгөгдөл ашиглана
+            internal = filter_by_date_range(internal, date_from, date_to)
+            ebarimt = filter_by_date_range(ebarimt, date_from, date_to)
             job.internal_cleaned = internal
             job.ebarimt_cleaned = ebarimt
 

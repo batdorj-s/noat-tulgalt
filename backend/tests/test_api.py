@@ -40,6 +40,28 @@ def job_id():
     return body["job_id"]
 
 
+@pytest.fixture()
+def job_id_date_filtered():
+    """2025-01-10 → 2025-01-31 хугацаатай reconcile job."""
+    with open(INTERNAL_FILE, "rb") as f_int, open(EBARIMT_FILE, "rb") as f_eb:
+        resp = client.post(
+            "/api/v1/reconcile",
+            files={
+                "internal_file": ("NUAT.xlsx", f_int, "application/octet-stream"),
+                "ebarimt_file": ("EBARIMT_export.xlsx", f_eb, "application/octet-stream"),
+            },
+            data={
+                "tolerance_amount": "5", "tolerance_days": "1", "enable_ai_matching": "false",
+                "date_from": "2025-01-10", "date_to": "2025-01-31",
+            },
+        )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["status"] == "processing"
+    assert body["job_id"]
+    return body["job_id"]
+
+
 def _wait_result(jid: str, timeout: float = 120.0):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -85,6 +107,19 @@ def test_items_no_duplicates_and_counts_consistent(job_id):
     assert cats["missing_in_internal"] == summary["missing_in_internal_count"]
     assert cats["missing_in_ebarimt"] == summary["missing_in_ebarimt_count"]
     assert sum(cats.values()) == len(items)
+
+
+def test_date_filtered_aggregates_match_balance(job_id_date_filtered):
+    """Regression: огнооны шүүлттэй үед aggregate months == balance (ижил өгөгдөл).
+
+    Хуучин код: balance нь шүүсэн мөрүүдээр, monthly_summary нь бүтэн файлаар
+    (587 мөр, Jan-Mar) бодогддог байсан — хугацааны шүүлт өгөхөд тэнцвэргүй байсан.
+    """
+    result = _wait_result(job_id_date_filtered)
+    months_total = round(
+        sum(m["total"] for m in result["aggregate"]["internal"]["months"]), 2
+    )
+    assert months_total == round(result["balance"]["internal_total"], 2)
 
 
 def test_status_reports_progress(job_id):
