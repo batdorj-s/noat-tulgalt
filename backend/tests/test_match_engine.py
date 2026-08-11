@@ -205,6 +205,9 @@ class TestMatcher:
         assert eb_big.category == AGGREGATE_MATCHED, (
             f"EB big мөр (300₮) алгассан: {eb_big.category}"
         )
+        assert sorted(eb_big.matched_group) == [2, 3], (
+            f"EB big мөрийн matched_group combo-ийн бүх id-г агуулах ёстой: {eb_big.matched_group}"
+        )
         agg_int = [rid for rid, r in out.internal_results.items() if r.category == AGGREGATE_MATCHED]
         assert sorted(agg_int) == [2, 3]
 
@@ -240,6 +243,9 @@ class TestMatcher:
         int_big = out.internal_results[0]
         assert int_big.category == AGGREGATE_MATCHED, (
             f"Internal big мөр (300₮) алгассан: {int_big.category}"
+        )
+        assert sorted(int_big.matched_group) == [1, 2, 3], (
+            f"Internal big мөрийн matched_group combo-ийн бүх id-г агуулах ёстой: {int_big.matched_group}"
         )
         agg_eb = [rid for rid, r in out.ebarimt_results.items() if r.category == AGGREGATE_MATCHED]
         assert sorted(agg_eb) == [1, 2, 3]
@@ -327,6 +333,7 @@ class TestMatcher:
         d = res.to_dict()
         assert d["risk_score"] == 42.5
         assert RowResult(0, "ebarimt").to_dict()["risk_score"] == 0.0
+        assert RowResult(0, "ebarimt").to_dict()["matched_group"] == []
 
 
 def HashMap_has(m, key):

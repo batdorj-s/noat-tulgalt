@@ -54,6 +54,7 @@ class RowResult:
     note: str = ""
     tags: List[str] = field(default_factory=list)
     risk_score: float = 0.0
+    matched_group: List[int] = field(default_factory=list)  # нийгтлэн матчийн combo-ийн бүх id
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -67,6 +68,7 @@ class RowResult:
             "note": self.note,
             "tags": self.tags,
             "risk_score": round(self.risk_score, 2),
+            "matched_group": self.matched_group,
         }
 
 
@@ -385,6 +387,10 @@ class Matcher:
                         self._mark_match(s, b, AGGREGATE_MATCHED, STAGE_AGGREGATE, diff, 0,
                                          note=f"Nийгтлэн: {len(combo)} мөрийн нийлбэр нийцсэн",
                                          tags=["нийгтлэн таарал"])
+                # Аудит: matched_with зөвхөн сүүлийн гишүүний id-г хадгалдаг тул
+                # combo-ийн бүх гишүүний id-г том талын мөрөнд хадгална
+                big_res = self.int_results[b["row_id"]] if source == "internal" else self.eb_results[b["row_id"]]
+                big_res.matched_group = [s["row_id"] for s in combo]
 
     # ---------------- Шат 4: AI fuzzy ----------------
     def _stage_ai_fuzzy(self):

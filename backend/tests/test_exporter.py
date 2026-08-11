@@ -63,3 +63,26 @@ def test_detail_risk_score_column():
     )
     # header: 14=Зөрүү өдөр, 15=Эрсдэлийн оноо
     assert ws.cell(row=2, column=15).value == 7.5
+
+
+def test_aggregate_note_shows_member_ids():
+    """Regression: нийгтлэн матчийн note-д combo-ийн мөрийн id харагдана.
+
+    matched_with нь зөвхөн сүүлийн гишүүний id-г агуулдаг тул аудит хийхэд
+    'аль мөрүүд нийлбэрлэгдсэн' гэдгийг matched_group-аар харуулна.
+    """
+    res = RowResult(46, "internal", category="aggregate_matched", match_stage="aggregate",
+                    delta_amount=0.0, delta_days=0,
+                    note="Нийгтлэн: 2 мөрийн нийлбэр = 1,424,128.00₮")
+    res.matched_group = [17, 18]
+    internal_rows = [{
+        "row_id": 46, "doc_id": None, "registry": "Голомтбанк", "date": "2025-01-15",
+        "amount": 1424128.0, "vat": 0.0, "company_name": "Голомтбанк", "tax_type": "Энгийн",
+        "source": "internal",
+    }]
+    ws = _load(
+        build_report_xlsx(internal_rows, [], {46: res.to_dict()}, {}, {}, []),
+        "Тулгалтын үр дүн",
+    )
+    note = str(ws.cell(row=2, column=16).value)  # 16 = Тайлбар
+    assert "мөр: 17, 18" in note

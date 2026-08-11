@@ -59,6 +59,9 @@ def build_report_xlsx(
     def append_row(ws, source: str, r: Dict[str, Any], res: Dict[str, Any]):
         fill = CATEGORY_FILL.get(res["category"], None)
         note = res.get("note") or ""
+        group = res.get("matched_group") or []
+        if group:
+            note += f" (мөр: {', '.join(str(i) for i in group)})"
         ws.append(
             [
                 source, r["row_id"], r.get("doc_id") or "", r.get("registry") or "",
