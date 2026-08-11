@@ -109,6 +109,21 @@ def test_items_no_duplicates_and_counts_consistent(job_id):
     assert sum(cats.values()) == len(items)
 
 
+def test_items_source_is_side(job_id):
+    """Regression: items-ийн 'source' нь талын утга байх ёстой.
+
+    Хуучин код: {**res.to_dict(), **row} spread-д row['source']
+    ('Хаанаас үүссэн' багана: ПОС/ИБАРИМТ, дотоодод None) нь res-ийн
+    source-ыг дарж талын мэдээлэл алдагддаг байсан.
+    """
+    result = _wait_result(job_id)
+    items = result["data"]["items"]
+    assert items
+    sides = {it["source"] for it in items}
+    assert sides <= {"internal", "ebarimt"}, f"source талын утга биш: {sides}"
+    assert "internal" in sides and "ebarimt" in sides, f"хоёр тал хоёулаа байх ёстой: {sides}"
+
+
 def test_date_filtered_aggregates_match_balance(job_id_date_filtered):
     """Regression: огнооны шүүлттэй үед aggregate months == balance (ижил өгөгдөл).
 

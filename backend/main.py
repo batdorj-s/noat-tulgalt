@@ -277,13 +277,13 @@ def _build_result(internal, ebarimt, output) -> Dict[str, Any]:
             res.note = expl["explanation"]
             res.ai_suggestion = expl.get("suggested_action", "")
             res.ai_confidence = expl.get("confidence", 0.0)
-        items.append({**res.to_dict(), **row, "risk_score": rs})
+        items.append({**row, **res.to_dict(), "risk_score": rs})
 
     for rid, res in output.ebarimt_results.items():
         row = eb_by_id[rid]
         rs = risk_scorer(row, res.category, res.match_stage, res.delta_amount, cust_stats.get(str(row["company_name"] or "—"), {}))
         res.risk_score = rs
-        items.append({**res.to_dict(), **row, "risk_score": rs})
+        items.append({**row, **res.to_dict(), "risk_score": rs})
 
     items.sort(key=lambda x: x.get("risk_score", 0), reverse=True)
 
