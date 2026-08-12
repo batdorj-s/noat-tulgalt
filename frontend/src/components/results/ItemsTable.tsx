@@ -72,7 +72,8 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
     const q = search.trim().toLowerCase()
     if (q) {
       out = out.filter((it) =>
-        [it.company_name, it.doc_id, it.registry, String(it.invoice_no ?? ''), it.tax_type, it.note]
+        [it.company_name, it.doc_id, it.registry, String(it.invoice_no ?? ''), it.tax_type, it.note,
+         it.date, formatDate(it.date), String(it.amount ?? ''), formatMnt(it.amount)]
           .map((v) => String(v ?? '').toLowerCase())
           .some((v) => v.includes(q)),
       )
@@ -122,7 +123,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
             type="search"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0) }}
-            placeholder="Харилцагч, ДДТД, регистрээр хайх…"
+            placeholder="Харилцагч, ДДТД, регистр, огноо, дүнгээр хайх…"
             aria-label="Мөр хайх"
             className="w-full rounded-lg bg-surface-inset py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface focus:outline-2 focus:outline-primary"
           />

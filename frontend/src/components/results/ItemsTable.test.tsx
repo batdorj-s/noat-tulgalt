@@ -38,7 +38,7 @@ function makeRow(overrides: Partial<ItemRow> = {}): ItemRow {
 
 const items: ItemRow[] = [
   makeRow(),
-  makeRow({ row_id: 2, source: 'ebarimt', category: 'missing_in_internal', match_stage: 'none', amount: 500000, doc_id: null, registry: 'УБ20250102', company_name: 'Өөр ХХК' }),
+  makeRow({ row_id: 2, source: 'ebarimt', category: 'missing_in_internal', match_stage: 'none', amount: 500000, doc_id: null, registry: 'УБ20250102', date: '2025-02-10', company_name: 'Өөр ХХК' }),
   makeRow({ row_id: 3, source: 'internal', category: 'needs_review', match_stage: 'ddtd_exact', delta_amount: 17000, risk_score: 75, company_name: 'Эрсдэл ХХК' }),
 ]
 
@@ -68,6 +68,20 @@ describe('ItemsTable', () => {
     render(<ItemsTable items={items} />)
     fireEvent.change(screen.getByPlaceholderText(/хайх/), { target: { value: 'Эрсдэл' } })
     expect(screen.getByText('Эрсдэл ХХК')).toBeInTheDocument()
+    expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
+  })
+
+  it('filters rows by date search', () => {
+    render(<ItemsTable items={items} />)
+    fireEvent.change(screen.getByPlaceholderText(/хайх/), { target: { value: '2025.02.10' } })
+    expect(screen.getByText('Өөр ХХК')).toBeInTheDocument()
+    expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
+  })
+
+  it('filters rows by amount search', () => {
+    render(<ItemsTable items={items} />)
+    fireEvent.change(screen.getByPlaceholderText(/хайх/), { target: { value: '500000' } })
+    expect(screen.getByText('Өөр ХХК')).toBeInTheDocument()
     expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
   })
 
