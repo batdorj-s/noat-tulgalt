@@ -73,7 +73,7 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
     if (q) {
       out = out.filter((it) =>
         [it.company_name, it.doc_id, it.registry, String(it.invoice_no ?? ''), it.tax_type, it.note,
-         it.date, formatDate(it.date), String(it.amount ?? ''), formatMnt(it.amount)]
+         it.date, formatDate(it.date), String(it.amount ?? ''), formatMnt(it.amount), String(it.row_id)]
           .map((v) => String(v ?? '').toLowerCase())
           .some((v) => v.includes(q)),
       )
@@ -139,9 +139,10 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
       ) : (
         <>
           <div className="overflow-x-auto rounded-xl bg-surface shadow-card">
-            <table className="w-full min-w-[900px] text-sm">
+            <table className="w-full min-w-[1000px] text-sm">
               <thead>
                 <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-text-muted">
+                  <th className="px-3 py-2.5 font-medium">Эх файлын мөр</th>
                   <th className="px-4 py-2.5 font-medium">Ангилал</th>
                   <th className="px-3 py-2.5 font-medium">Огноо</th>
                   <th className="px-3 py-2.5 font-medium">Харилцагч</th>
@@ -162,6 +163,9 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
                       className="cursor-pointer border-b border-border/40 last:border-0 hover:bg-surface-alt/60"
                       onClick={() => void openExplain(it)}
                     >
+                      <td className="tnum px-3 py-2.5 whitespace-nowrap text-xs text-text-muted">
+                        {SOURCE_LABEL[it.source] ?? it.source} · №{it.row_id}
+                      </td>
                       <td className="px-4 py-2.5">
                         <Badge className={`${meta.softClass} ${meta.textClass}`} dot dotClass={meta.dotClass}>
                           {meta.shortLabel}

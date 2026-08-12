@@ -85,6 +85,21 @@ describe('ItemsTable', () => {
     expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
   })
 
+  it('shows source file row number column', () => {
+    render(<ItemsTable items={items} />)
+    expect(screen.getByRole('columnheader', { name: /Эх файлын мөр/ })).toBeInTheDocument()
+    expect(screen.getByText('Дотоод бүртгэл · №1')).toBeInTheDocument()
+    expect(screen.getByText('И-баримт · №2')).toBeInTheDocument()
+  })
+
+  it('filters rows by source row number', () => {
+    const row99 = makeRow({ row_id: 99, company_name: 'Онцгой ХХК' })
+    render(<ItemsTable items={[row99, ...items]} />)
+    fireEvent.change(screen.getByPlaceholderText(/хайх/), { target: { value: '99' } })
+    expect(screen.getByText('Онцгой ХХК')).toBeInTheDocument()
+    expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
+  })
+
   it('opens the AI explain modal when a row is clicked', async () => {
     render(<ItemsTable items={items} />)
     fireEvent.click(screen.getByText('Тест ХХК'))
