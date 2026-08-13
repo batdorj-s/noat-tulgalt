@@ -124,4 +124,66 @@ describe('ItemsTable', () => {
     expect(allTab).toBeInTheDocument()
     expect(screen.queryByText(/Нийт/)).toHaveTextContent('Нийт 1 мөр')
   })
+
+  it('sorts rows by risk score (desc then asc)', () => {
+    render(<ItemsTable items={items} />)
+    fireEvent.click(screen.getByRole('button', { name: /Эрсдэл/ }))
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Эрсдэл ХХК')
+    fireEvent.click(screen.getByRole('button', { name: /Эрсдэл/ }))
+    const rows = screen.getAllByRole('row')
+    expect(rows[rows.length - 1]).toHaveTextContent('Эрсдэл ХХК')
+  })
+
+  it('filters rows to only those with delta when toggled', () => {
+    render(<ItemsTable items={items} />)
+    fireEvent.click(screen.getByLabelText(/Зөрүүтэй л/))
+    expect(screen.getByText('Эрсдэл ХХК')).toBeInTheDocument()
+    expect(screen.queryByText('Тест ХХК')).not.toBeInTheDocument()
+    expect(screen.queryByText('Өөр ХХК')).not.toBeInTheDocument()
+  })
+
+  it('shows the matched counterpart row in the modal', async () => {
+    const withMatch = makeRow({ matched_with: 2 })
+    render(<ItemsTable items={[withMatch, ...items]} />)
+    fireEvent.click(screen.getAllByText('Тест ХХК')[0])
+    expect(await screen.findByText(/Таарсан мөр/)).toBeInTheDocument()
+    expect(screen.getByText(/И-баримт · №2 · Өөр ХХК/)).toBeInTheDocument()
+  })
+
+  it('filters rows by customerFilter prop', () => {
+    render(<ItemsTable items={items} customerFilter="Тест ХХК" />)
+    expect(screen.getAllByText('Тест ХХК').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Өөр ХХК')).not.toBeInTheDocument()
+  })
+
+  it('shows total amount and delta sums in footer', () => {
+    render(<ItemsTable items={items} />)
+    expect(screen.getByTestId('footer-amount')).toHaveTextContent('2,500,000.00₮')
+    expect(screen.getByTestId('footer-delta')).toHaveTextContent('17,000.00₮')
+  })
+
+  it('exports filtered rows as CSV with BOM', async () => {
+    const createSpy = vi.fn((_blob: Blob) => 'blob:mock')
+    Object.defineProperty(URL, 'createObjectURL', { value: createSpy, configurable: true })
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true })
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    render(<ItemsTable items={items} />)
+    fireEvent.change(screen.getByPlaceholderText(/хайх/), { target: { value: 'Тест' } })
+    fireEvent.click(screen.getByRole('button', { name: /CSV татах/ }))
+    const blob = createSpy.mock.calls[0][0]
+    const buf = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result as ArrayBuffer)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsArrayBuffer(blob)
+    })
+    const bytes = new Uint8Array(buf)
+    expect(bytes[0]).toBe(0xef)
+    expect(bytes[1]).toBe(0xbb)
+    expect(bytes[2]).toBe(0xbf)
+    const text = new TextDecoder().decode(buf)
+    expect(text).toContain('Тест ХХК')
+    expect(text).not.toContain('Өөр ХХК')
+    clickSpy.mockRestore()
+  })
 })

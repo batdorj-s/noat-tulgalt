@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bot, Loader2, Search } from 'lucide-react'
+import { Bot, ChevronDown, ChevronUp, Download, Loader2, Search, X } from 'lucide-react'
 import { Badge } from '../ui/Badge'
 import { EmptyState } from '../ui/EmptyState'
 import { Tabs } from '../ui/Tabs'
@@ -15,7 +15,11 @@ const PAGE_SIZE = 50
 interface ItemsTableProps {
   items: ItemRow[]
   initialCategory?: string
+  customerFilter?: string | null
+  onClearCustomerFilter?: () => void
 }
+
+type SortKey = 'date' | 'amount' | 'delta_amount' | 'risk_score'
 
 type TabKey = 'all' | 'matched' | 'aggregate_matched' | 'ai_suggested' | 'needs_review' | 'missing_in_ebarimt' | 'missing_in_internal'
 
@@ -29,9 +33,11 @@ const TAB_LABEL: Record<TabKey, string> = {
   missing_in_internal: 'Дотоодод байхгүй',
 }
 
-export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
+export function ItemsTable({ items, initialCategory, customerFilter, onClearCustomerFilter }: ItemsTableProps) {
   const [tab, setTab] = useState<TabKey>((initialCategory as TabKey) ?? 'all')
   const [search, setSearch] = useState('')
+  const [onlyDelta, setOnlyDelta] = useState(false)
+  const [sort, setSort] = useState<{ key: SortKey | null; dir: 'asc' | 'desc' }>({ key: null, dir: 'desc' })
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<ItemRow | null>(null)
   const [explain, setExplain] = useState<AiExplainResponse | null>(null)
@@ -69,6 +75,8 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
   const filtered = useMemo(() => {
     let out = deduped
     if (tab !== 'all') out = out.filter((it) => it.category === tab)
+    if (customerFilter) out = out.filter((it) => it.company_name === customerFilter)
+    if (onlyDelta) out = out.filter((it) => Math.abs(it.delta_amount) >= 1)
     const q = search.trim().toLowerCase()
     if (q) {
       out = out.filter((it) =>
@@ -78,8 +86,74 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
           .some((v) => v.includes(q)),
       )
     }
+    if (sort.key) {
+      const { key, dir } = sort
+      const toNum = (v: string | number | null): number => {
+        if (v == null) return Number.POSITIVE_INFINITY
+        return typeof v === 'string' ? Date.parse(v) || 0 : v
+      }
+      out = [...out].sort((a, b) => {
+        const r = toNum(a[key]) - toNum(b[key])
+        return dir === 'desc' ? -r : r
+      })
+    }
     return out
-  }, [deduped, tab, search])
+  }, [deduped, tab, search, customerFilter, onlyDelta, sort])
+
+  const toggleSort = (key: SortKey) => {
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }))
+    setPage(0)
+  }
+
+  const SortIcon = ({ col }: { col: SortKey }) =>
+    sort.key === col ? (
+      sort.dir === 'desc' ? (
+        <ChevronDown className="size-3.5" aria-hidden="true" />
+      ) : (
+        <ChevronUp className="size-3.5" aria-hidden="true" />
+      )
+    ) : null
+
+  const exportCsv = () => {
+    const header = ['Эх файл', 'Мөр', 'Ангилал', 'Огноо', 'Харилцагч', 'Регистр', 'ДДТД', 'Дүн', 'НӨАТ', 'Зөрүү', 'Зөрүү (өдөр)', 'Татварын төрөл', 'Эрсдэл', 'Тэмдэглэл', 'Статус']
+    const esc = (v: unknown) => {
+      const s = String(v ?? '')
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    }
+    const lines = filtered.map((it) =>
+      [
+        SOURCE_LABEL[it.source] ?? it.source,
+        it.row_id,
+        categoryMeta(it.category).label,
+        formatDate(it.date),
+        it.company_name,
+        it.registry,
+        it.doc_id,
+        it.amount,
+        it.vat,
+        it.delta_amount,
+        it.delta_days,
+        it.tax_type,
+        it.risk_score,
+        it.note,
+        it.status ?? '',
+      ]
+        .map(esc)
+        .join(','),
+    )
+    const blob = new Blob([`\uFEFF${header.join(',')}\n${lines.join('\n')}`], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'shuugesen_muruud.csv'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  const totalAmount = filtered.reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const totalDelta = filtered.reduce((s, r) => s + (Number(r.delta_amount) || 0), 0)
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -117,16 +191,43 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <Tabs tabs={tabs} active={tab} onChange={(k) => { setTab(k); setPage(0) }} />
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(0) }}
-            placeholder="Харилцагч, ДДТД, регистр, огноо, дүнгээр хайх…"
-            aria-label="Мөр хайх"
-            className="w-full rounded-lg bg-surface-inset py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface focus:outline-2 focus:outline-primary"
-          />
+        <div className="flex w-full flex-wrap items-end justify-end gap-2 sm:w-auto">
+          {customerFilter && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-medium text-primary">
+              {customerFilter}
+              <button type="button" onClick={() => onClearCustomerFilter?.()} aria-label="Харилцагч шүүлтийг арилгах" className="cursor-pointer">
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          )}
+          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-text-muted">
+            <input
+              type="checkbox"
+              checked={onlyDelta}
+              onChange={(e) => { setOnlyDelta(e.target.checked); setPage(0) }}
+              className="size-3.5 accent-primary"
+            />
+            Зөрүүтэй л
+          </label>
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-surface-alt px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-alt/70 hover:text-text-primary"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            CSV татах
+          </button>
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(0) }}
+              placeholder="Харилцагч, ДДТД, регистр, огноо, дүнгээр хайх…"
+              aria-label="Мөр хайх"
+              className="w-full rounded-lg bg-surface-inset py-2 pr-3 pl-9 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface focus:outline-2 focus:outline-primary"
+            />
+          </div>
         </div>
       </div>
 
@@ -144,13 +245,29 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
                 <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-text-muted">
                   <th className="px-3 py-2.5 font-medium">Эх файлын мөр</th>
                   <th className="px-4 py-2.5 font-medium">Ангилал</th>
-                  <th className="px-3 py-2.5 font-medium">Огноо</th>
+                  <th className="px-3 py-2.5 font-medium">
+                    <button type="button" onClick={() => toggleSort('date')} className="flex cursor-pointer items-center gap-1 hover:text-text-primary">
+                      Огноо <SortIcon col="date" />
+                    </button>
+                  </th>
                   <th className="px-3 py-2.5 font-medium">Харилцагч</th>
                   <th className="px-3 py-2.5 font-medium">ТТД / ДДТД</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Дүн</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Зөрүү</th>
+                  <th className="px-3 py-2.5 text-right font-medium">
+                    <button type="button" onClick={() => toggleSort('amount')} className="ml-auto flex cursor-pointer items-center gap-1 hover:text-text-primary">
+                      Дүн <SortIcon col="amount" />
+                    </button>
+                  </th>
+                  <th className="px-3 py-2.5 text-right font-medium">
+                    <button type="button" onClick={() => toggleSort('delta_amount')} className="ml-auto flex cursor-pointer items-center gap-1 hover:text-text-primary">
+                      Зөрүү <SortIcon col="delta_amount" />
+                    </button>
+                  </th>
                   <th className="px-3 py-2.5 font-medium">Тараал</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Эрсдэл</th>
+                  <th className="px-4 py-2.5 text-right font-medium">
+                    <button type="button" onClick={() => toggleSort('risk_score')} className="ml-auto flex cursor-pointer items-center gap-1 hover:text-text-primary">
+                      Эрсдэл <SortIcon col="risk_score" />
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -206,6 +323,8 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
           <div className="mt-3 flex items-center justify-between text-xs text-text-muted">
             <span>
               Нийт <span className="tnum font-semibold text-text-primary">{filtered.length}</span> мөр ·{' '}
+              Нийт дүн <span data-testid="footer-amount" className="tnum font-semibold text-text-primary">{formatMnt(totalAmount)}₮</span> ·{' '}
+              Зөрүү <span data-testid="footer-delta" className="tnum font-semibold text-text-primary">{formatMnt(totalDelta)}₮</span> ·{' '}
               {page + 1}/{totalPages} хуудас
             </span>
             <div className="flex gap-2">
@@ -238,6 +357,21 @@ export function ItemsTable({ items, initialCategory }: ItemsTableProps) {
       >
         {selected && (
           <div className="space-y-4">
+            {(() => {
+              const matchedRow =
+                selected.matched_with != null
+                  ? items.find((it) => it.source !== selected.source && it.row_id === selected.matched_with)
+                  : undefined
+              return matchedRow ? (
+                <div className="rounded-lg border border-success/30 bg-success/5 px-4 py-2.5 text-xs text-text-secondary">
+                  Таарсан мөр:{' '}
+                  <span className="font-semibold text-text-primary">
+                    {SOURCE_LABEL[matchedRow.source] ?? matchedRow.source} · №{matchedRow.row_id} ·{' '}
+                    {matchedRow.company_name ?? '—'} · {formatMnt(matchedRow.amount)}₮
+                  </span>
+                </div>
+              ) : null
+            })()}
             <div className="flex flex-wrap items-center gap-2">
               <Badge className={`${categoryMeta(selected.category).softClass} ${categoryMeta(selected.category).textClass}`}>
                 {categoryMeta(selected.category).label}

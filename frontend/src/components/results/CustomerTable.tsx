@@ -5,11 +5,12 @@ import { formatMnt, formatCount } from '../../lib/format'
 
 interface CustomerTableProps {
   rows: CustomerComparisonRow[]
+  onSelectCustomer?: (name: string) => void
 }
 
 const PAGE_SIZE = 15
 
-export function CustomerTable({ rows }: CustomerTableProps) {
+export function CustomerTable({ rows, onSelectCustomer }: CustomerTableProps) {
   const [sortKey, setSortKey] = useState<'diff' | 'internal_total' | 'ebarimt_total'>('diff')
   const [asc, setAsc] = useState(false)
   const [page, setPage] = useState(0)
@@ -48,7 +49,7 @@ export function CustomerTable({ rows }: CustomerTableProps) {
     <div>
       <div className="mb-3 flex items-center gap-2 text-xs text-text-muted">
         <Building2 className="size-3.5" aria-hidden="true" />
-        Нийт {formatCount(rows.length)} харилцагч · дүнгийн зөрүүгөөр эрэмбэлсэн
+        Нийт {formatCount(rows.length)} харилцагч · дүнгийн зөрүүгөөр эрэмбэлсэн · харилцагч дээр дарж мөр шүүнэ
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
@@ -78,8 +79,15 @@ export function CustomerTable({ rows }: CustomerTableProps) {
               const significant = absDiff >= 1
               return (
                 <tr key={r.company_name} className="border-b border-border/40 last:border-0 hover:bg-surface-alt/60">
-                  <td className="max-w-56 truncate py-2.5 pr-3 font-medium text-text-primary" title={r.company_name}>
-                    {r.company_name}
+                  <td className="max-w-56 py-2.5 pr-3">
+                    <button
+                      type="button"
+                      onClick={() => onSelectCustomer?.(r.company_name)}
+                      title={r.company_name}
+                      className="w-full cursor-pointer truncate text-left font-medium text-text-primary transition-colors hover:text-accent"
+                    >
+                      {r.company_name}
+                    </button>
                   </td>
                   <td className="tnum py-2.5 pr-3 text-text-secondary">
                     {formatMnt(r.internal_total)}₮

@@ -27,6 +27,7 @@ export function ResultsPage() {
   const { jobId = '' } = useParams<{ jobId: string }>()
   const [state, setState] = useState<LoadingState>({ kind: 'loading' })
   const [category, setCategory] = useState<string | undefined>(undefined)
+  const [customer, setCustomer] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
 
@@ -186,7 +187,7 @@ export function ResultsPage() {
         title="Харилцагчаар харьцуулалт"
         subtitle="Дүнгийн зөрүүгээр эрэмбэлсэн — зөрүү ихтэй харилцагчдыг анхаарна уу"
       >
-        <CustomerTable rows={result.aggregate.customer_comparison} />
+        <CustomerTable rows={result.aggregate.customer_comparison} onSelectCustomer={setCustomer} />
       </Card>
 
       <Card className="mt-4" title="Мөрийн дэлгэрэнгүй" padded={false}>
@@ -196,7 +197,7 @@ export function ResultsPage() {
           </p>
         </div>
         <div className="p-4">
-          <ItemsTable items={result.data.items} initialCategory={category} />
+          <ItemsTable items={result.data.items} initialCategory={category} customerFilter={customer} onClearCustomerFilter={() => setCustomer(null)} />
         </div>
       </Card>
     </div>
